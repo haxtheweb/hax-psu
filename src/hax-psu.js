@@ -70,7 +70,7 @@ const WAYS = [
     preset: "graduate",
     seed: "faculty grant",
     color: "slateMaxLight",
-    link: `${CLOUD}stories/59022035`,
+    link: `${CLOUD}stories/2c0e507a`,
     label: "See faculty grants",
     text: "Faculty fund students to solve their own teaching problems, and HAX gains a capability everyone can use.",
   },
