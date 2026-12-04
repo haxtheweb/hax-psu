@@ -3,7 +3,7 @@
   "description": "HAX.psu homepage",
   "license": "Apache-2.0",
   "author": "btopro",
-  "version": "26.11.0",
+  "version": "26.12.0",
   "type": "module",
   "scripts": {
     "screenshots": "node scripts/screenshot.mjs",
@@ -19,16 +19,16 @@
     "start": "web-dev-server"
   },
   "dependencies": {
-    "@haxtheweb/d-d-d": "^26.11.0",
-    "@haxtheweb/future-terminal-text": "^26.11.0",
-    "@haxtheweb/hax-iconset": "^26.11.0",
-    "@haxtheweb/hax-marketing-theme": "^26.11.0",
-    "@haxtheweb/hax-network-bar": "^26.11.0",
-    "@haxtheweb/haxcms-elements": "^26.11.0",
-    "@haxtheweb/rpg-character": "^26.11.0",
-    "@haxtheweb/simple-icon": "^26.11.0",
-    "@haxtheweb/un-sdg": "^26.11.0",
-    "@haxtheweb/video-player": "^26.11.0",
+    "@haxtheweb/d-d-d": "^26.12.0",
+    "@haxtheweb/future-terminal-text": "^26.12.0",
+    "@haxtheweb/hax-iconset": "^26.12.0",
+    "@haxtheweb/hax-marketing-theme": "^26.12.0",
+    "@haxtheweb/hax-network-bar": "^26.12.0",
+    "@haxtheweb/haxcms-elements": "^26.12.0",
+    "@haxtheweb/rpg-character": "^26.12.0",
+    "@haxtheweb/simple-icon": "^26.12.0",
+    "@haxtheweb/un-sdg": "^26.12.0",
+    "@haxtheweb/video-player": "^26.12.0",
     "lit": "3.3.3"
   },
   "devDependencies": {
