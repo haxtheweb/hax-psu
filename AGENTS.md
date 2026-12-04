@@ -70,7 +70,7 @@ npm run build:ci :=        # what Vercel runs (vercel.json buildCommand)
 Other scripts:
 - `npm start` / `npm run start:build` — web-dev-server dev / built preview.
 - `npm run analyze` — Custom Elements Manifest analyzer (`cem analyze --litelement`); emits `custom-elements.json` (gitignored — generated, do not hand-edit).
-- `npm run screenshots` — Playwright capture + sharp processing into `assets/screenshots/`.
+- `npm run screenshots` — Playwright capture + sharp processing into `assets/screenshots/`. This step never fails the build: a site whose host doesn't resolve is skipped before navigation, each capture has a hard time cap, an unreachable site keeps its last committed screenshot, and failures are remembered in `.screenshot-cache/manifest.json` so the site isn't retried until `--retry-after` (default 1 day) passes. Use `--force` to retry everything now.
 - `npm run sync:content` / `npm run check:content` — regenerate (or verify) the no-JS / AI copies of the homepage from the rendered component; see "Agent-discovery wiring". Set `CHROMIUM_PATH` to use a specific Chromium binary.
 - `npm run build:agent-skills` — `node scripts/build-agent-skills-index.cjs`; copies the curated HAX skill set from sibling `../praw/skills/` (falling back to `../create/src/skills/` for the interface skills) into `.well-known/agent-skills/` and writes `index.json`.
 

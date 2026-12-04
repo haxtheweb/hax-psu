@@ -18,11 +18,19 @@
 //   node scripts/screenshot.mjs --ttl 0      # same as --force
 //   node scripts/screenshot.mjs --settle 6000   # slower sites
 //   node scripts/screenshot.mjs --out-width 400 --out-height 250 --out-quality 80
+//   node scripts/screenshot.mjs --retry-after 86400   # seconds before retrying a dead site
+//
+// This step must never hold up the build: screenshots are committed, so an
+// unreachable site keeps its last screenshot and the run moves on. A host that
+// doesn't resolve is skipped before the browser touches it, every capture has
+// a hard time cap, failures are remembered in the manifest (retried after
+// --retry-after, default 1 day), and the script always exits 0.
 //
 // One-time Ubuntu prerequisite for OS libraries (browser binary auto-installs):
 //   npx playwright install-deps chromium
 
 import { promises as fs } from 'fs';
+import dns from 'dns';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
@@ -38,6 +46,33 @@ const cacheDir = path.join(repoRoot, '.screenshot-cache');
 const manifestPath = path.join(cacheDir, 'manifest.json');
 
 const DAY = 24 * 60 * 60 * 1000;
+// how long a DNS lookup may take before the host counts as unreachable
+const DNS_TIMEOUT = 5000;
+// navigation cap; a site that hasn't loaded by then is captured as-is
+const NAV_TIMEOUT = 30000;
+// net errors worth one retry; ERR_NAME_NOT_RESOLVED is not one of them
+const TRANSIENT_NET = /ERR_CONNECTION_RESET|ERR_TIMED_OUT|ERR_NETWORK_CHANGED|ERR_INTERNET_DISCONNECTED/i;
+
+// Reject if `promise` hasn't settled within `ms`, so nothing can hang the build.
+function withTimeout(promise, ms, label) {
+  let timer;
+  const cap = new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+  });
+  return Promise.race([promise, cap]).finally(() => clearTimeout(timer));
+}
+
+// Resolve the capture host before launching a navigation, so a dead domain
+// costs at most DNS_TIMEOUT instead of a browser-level wait plus retries.
+async function checkHost(url) {
+  const host = new URL(url).hostname;
+  try {
+    await withTimeout(dns.promises.lookup(host), DNS_TIMEOUT, `DNS lookup for ${host}`);
+    return null;
+  } catch (e) {
+    return `host ${host} not reachable (${(e && e.code) || (e && e.message) || e})`;
+  }
+}
 
 function parseArgs(argv) {
   const opts = {
@@ -53,6 +88,8 @@ function parseArgs(argv) {
     outWidth: 400,
     outHeight: 250,
     outQuality: 80,
+    // after a failed capture, wait this long before trying that site again
+    retryAfter: DAY,
   };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
@@ -64,6 +101,7 @@ function parseArgs(argv) {
     else if (a === '--out-width') opts.outWidth = parseInt(argv[++i], 10);
     else if (a === '--out-height') opts.outHeight = parseInt(argv[++i], 10);
     else if (a === '--out-quality') opts.outQuality = parseInt(argv[++i], 10);
+    else if (a === '--retry-after') opts.retryAfter = parseInt(argv[++i], 10) * 1000;
   }
   return opts;
 }
@@ -113,12 +151,13 @@ async function captureOne(page, item, opts) {
   await fs.mkdir(path.dirname(abs), { recursive: true });
   console.log(`  capturing ${item.captureUrl}`);
   // 'load' (not 'networkidle') — many sites keep long-lived sockets open
-  // and never reach networkidle. Some sites (e.g. tsv-dbfp) reset the first
-  // headless request but succeed on a follow-up, so retry transient net
-  // errors once. On timeout we proceed and capture current state.
+  // and never reach networkidle. Some sites reset the first headless request
+  // but succeed on a follow-up, so retry transient net errors once (never
+  // DNS failures — a name that doesn't resolve won't on a retry either).
+  // On timeout we proceed and capture current state.
   for (let attempt = 1; ; attempt++) {
     try {
-      await page.goto(item.captureUrl, { waitUntil: 'load', timeout: 60000 });
+      await page.goto(item.captureUrl, { waitUntil: 'load', timeout: NAV_TIMEOUT });
       break;
     } catch (e) {
       const msg = String((e && e.message) || e);
@@ -126,10 +165,7 @@ async function captureOne(page, item, opts) {
         console.log(`  (load timed out, capturing current state)`);
         break;
       }
-      if (
-        attempt < 2 &&
-        /ERR_CONNECTION_RESET|ERR_NAME_NOT_RESOLVED|ERR_TIMED_OUT|ERR_NETWORK_CHANGED|ERR_INTERNET_DISCONNECTED/i.test(msg)
-      ) {
+      if (attempt < 2 && TRANSIENT_NET.test(msg)) {
         console.log(`  (nav failed, retrying) ${msg.split('\n')[0]}`);
         await page.waitForTimeout(1500);
         continue;
@@ -184,8 +220,14 @@ async function main() {
       entry.captureUrl === item.captureUrl &&
       entry.signature === signature(opts) &&
       now - entry.capturedAt < opts.ttl;
+    const recentlyFailed =
+      !opts.force && entry && entry.lastFailure && now - entry.lastFailure < opts.retryAfter;
     if (fresh && (await fileExists(abs))) {
       skip.push(item.title);
+    } else if (recentlyFailed) {
+      console.log(
+        `  skip  ${item.title}: failed ${new Date(entry.lastFailure).toISOString()} (${entry.lastError}); keeping existing screenshot`,
+      );
     } else {
       todo.push(item);
     }
@@ -199,7 +241,40 @@ async function main() {
     return;
   }
 
-  console.log(`Capturing ${todo.length} screenshot(s) at ${opts.width}x${opts.height}...`);
+  // Record a failure without dropping the last good capture's data, so the
+  // existing screenshot stays and the site isn't retried every build.
+  const markFailed = (item, reason) => {
+    console.error(`  FAIL  ${item.title}: ${reason.split('\n')[0]} — keeping existing screenshot`);
+    manifest[item.captureUrl] = Object.assign({}, manifest[item.captureUrl], {
+      lastFailure: Date.now(),
+      lastError: reason.split('\n')[0],
+    });
+  };
+
+  // Drop unreachable hosts up front (lookups run in parallel, each capped).
+  const reachable = [];
+  const hostErrors = await Promise.all(todo.map((item) => checkHost(item.captureUrl)));
+  todo.forEach((item, i) => {
+    if (hostErrors[i]) markFailed(item, hostErrors[i]);
+    else reachable.push(item);
+  });
+  if (!reachable.length) {
+    await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
+    console.log('No reachable sites to capture. Manifest updated.');
+    return;
+  }
+
+  console.log(`Capturing ${reachable.length} screenshot(s) at ${opts.width}x${opts.height}...`);
+  try {
+    await captureAll(reachable, opts, manifest, markFailed);
+  } finally {
+    // save even if the browser couldn't launch, so failures are remembered
+    await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
+    console.log('Done. Manifest updated.');
+  }
+}
+
+async function captureAll(reachable, opts, manifest, markFailed) {
   const browser = await launchBrowser();
   try {
     // ignoreHTTPSErrors handles self-signed / expired cert sites (e.g. tsv-dbfp);
@@ -212,27 +287,33 @@ async function main() {
         'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 ' +
         '(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
     });
-    for (const item of todo) {
+    for (const item of reachable) {
       const page = await context.newPage();
+      const settle = item.settle != null ? item.settle : opts.settle;
+      // hard cap per site: navigation (+ one retry) + settle + paint/encode
+      const cap = NAV_TIMEOUT * 2 + settle + 15000;
       try {
-        const res = await captureOne(page, item, opts);
+        const res = await withTimeout(captureOne(page, item, opts), cap, 'capture');
         manifest[item.captureUrl] = res;
         console.log(`  done  ${screenshotRelPath(item)}`);
       } catch (e) {
-        console.error(`  FAIL  ${item.title}: ${(e && e.message) || e}`);
+        markFailed(item, String((e && e.message) || e));
       } finally {
-        await page.close().catch(() => {});
+        await withTimeout(page.close(), 5000, 'page close').catch(() => {});
       }
     }
   } finally {
-    await browser.close();
+    await withTimeout(browser.close(), 10000, 'browser close').catch(() => {});
   }
-
-  await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
-  console.log('Done. Manifest updated.');
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+// Screenshots are committed, so a problem here is a warning, never a build
+// failure; exit explicitly so a lingering lookup or browser can't hold the
+// process open.
+main()
+  .then(() => process.exit(0))
+  .catch((e) => {
+    console.error('Screenshot step failed; continuing with existing screenshots.');
+    console.error(e);
+    process.exit(0);
+  });
