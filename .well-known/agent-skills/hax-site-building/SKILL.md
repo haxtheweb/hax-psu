@@ -89,6 +89,8 @@ Interactive `--node-op` picks one field to edit: `title`, `content`, `slug`, `pu
 
 Change the whole site's theme with `hax site site:theme --theme=<theme> --y --no-i` (same as the site API's appearance settings).
 
+Add images, PDFs and other assets to `files/` with `hax site site:files-upload --source ./menu.pdf --y --no-i --agent` (`--source` can also be a folder; its files are uploaded one by one). Add `--target-path menus` to put them in `files/menus/` (made if missing; plain folder names only, nothing under `haxcms-managed/`). Don't copy files into `files/` by hand: the upload records each file in `files.json` and runs the upload checks, which a copy skips. `hax site site:list-files --format json --y --no-i` lists them with their UUIDs, and `hax site site:files-delete --file-uuid <uuid> --y --no-i --agent` removes one. Reference an uploaded file from page content by the `path` the upload returns (`files/<name>`, or `files/menus/<name>` with `--target-path`).
+
 To mark a page draft/private (e.g. verbatim transcripts), set `metadata.published: false` in the import item. After creation, verify with `hax site site:items`.
 
 ## Safe bulk changes
@@ -100,7 +102,7 @@ Before any bulk change (an items import, many `node:edit` calls, `site:search-re
 3. Make the change through the CLI.
 4. `hax site site:validate --format json --y --no-i` again. It exits 1 on structural errors (duplicate ids or slugs, missing parents, parent cycles, missing page files); fix any errors your change introduced. Warnings (dead internal links, missing `files/` references, unknown elements) are worth fixing too.
 
-Never hand-edit generated files (`llms.txt`, `sitemap.xml`, `rss.xml`, `atom.xml`, `lunrSearchIndex.json`, the managed `AGENTS.md` block). Regenerate them with `hax site site:rebuild --y --no-i --agent`, or only some with `--only rss,sitemap,search,llms,managed,skills`.
+Never hand-edit generated files (`llms.txt`, `sitemap.xml`, `rss.xml`, `atom.xml`, `lunrSearchIndex.json`, the managed `AGENTS.md` block). Regenerate them with `hax site site:rebuild --y --no-i --agent`, or only some with `--only rss,sitemap,search,llms,managed,skills,images` (`images` makes the `ddd-hero` framing cuts and `simple-img` sized copies each page's content asks for, for pages written by an import, a Kit or by hand).
 
 For theme testing or a demo, `hax site node:generate --count 10 --parent <id-or-slug> --y --no-i --agent` adds placeholder pages through the same path as `node:add`. (PRAW Rule — see RULES.md "HAXcms page creation via CLI".)
 
@@ -119,7 +121,7 @@ When creating educational content:
 - Run `yarn run build` after theme modifications involving HAXCMSLitElement
 - Do not manually edit `custom-elements.json` or generated manifest files
 - Regenerate feeds, sitemap, search index and `llms.txt` with `hax site site:rebuild`, never by hand
-- Build a copy for a static host (each page as its own HTML file with its metadata and text, for search engines and AI agents) with `hax site site:build-static --out-dir <folder> --y --no-i`; the site itself is not changed
+- Build a copy for a static host (each page as its own HTML file with its metadata and text, for search engines and AI agents) with `hax site site:build-static --out-dir <folder> --y --no-i`; the site itself is not changed. A site's own theme code (`custom/`) only runs during that build with `HAX_THEME_SHELL_CUSTOM=1`; set it for your own sites, never for a site someone else sent you
 - Use HAX CLI tools for site operations rather than manual file edits
 - Ensure `site.json` is valid JSON Outline Schema before committing
 
