@@ -354,4 +354,4 @@ Help make the web fun with us.
 
 ## Footer
 
-[Privacy Statement](https://www.psu.edu/web-privacy-statement) · [Non Discrimination](https://policy.psu.edu/policies/ad85) · [Accessibility](https://www.psu.edu/accessibilitystatement) · [Equal Opportunity](https://policy.psu.edu/policies/hr11) · [Legal Statements](https://www.psu.edu/legal-statements) · [The Pennsylvania State University © 2026](https://www.psu.edu/copyright-information/index.html) · [Log in](https://hax.psu.edu/login.php) · [Part of the HAX network](https://haxtheweb.org/)
+[Privacy Statement](https://www.psu.edu/web-privacy-statement) · [Non Discrimination](https://policy.psu.edu/policies/ad85) · [Accessibility](https://www.psu.edu/accessibilitystatement) · [Equal Opportunity](https://policy.psu.edu/policies/hr11) · [Legal Statements](https://www.psu.edu/legal-statements) · [The Pennsylvania State University © 2026](https://www.psu.edu/copyright-information/index.html) · [Log in](https://hax.psu.edu/login.php) · [Part of the HAX network](https://haxtheweb.org/) · [HAX for developers](https://hax.cloud/developers)
