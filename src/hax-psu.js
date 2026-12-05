@@ -2064,6 +2064,7 @@ export class HaxPsu extends DDD {
               <li><a href="https://www.psu.edu/copyright-information/index.html">The Pennsylvania State University © ${this.year}</a></li>
               <li><a href="/login.php">Log in</a></li>
               <li><a href="https://haxtheweb.org/">Part of the HAX network</a></li>
+              <li><a href="https://hax.cloud/developers">HAX for developers</a></li>
             </ul>
           </div>
         </div>
