@@ -28,6 +28,7 @@ import {
 import "./psu-network-bar.js";
 import "./psu-peek.js";
 import "./psu-voices.js";
+import "./psu-era-hop.js";
 import { examples } from "./examples.mjs";
 
 const CLOUD = "https://hax.cloud/";
@@ -786,6 +787,7 @@ export class HaxPsu extends DDD {
         }
         .net .host {
           font-size: 14px;
+          overflow-wrap: anywhere;
           font-weight: var(--ddd-font-weight-regular, 400);
         }
         .net .purpose {
@@ -793,21 +795,6 @@ export class HaxPsu extends DDD {
           font-weight: var(--ddd-font-weight-regular, 400);
           line-height: 1.5;
         }
-        .net li.here {
-          --prop: var(--ddd-theme-default-beaverBlue);
-        }
-        .net li.here a {
-          border-top-color: var(--ddd-theme-default-beaverBlue);
-          background-color: var(--psu-soft);
-        }
-        .net li.here .tile {
-          background-color: var(--ddd-theme-default-beaverBlue);
-        }
-        .net li.here .tile img {
-          height: 36px;
-          width: auto;
-        }
-
         /* lab */
         hax-cast {
           margin-top: var(--ddd-spacing-6);
@@ -1475,13 +1462,14 @@ export class HaxPsu extends DDD {
           gap: var(--ddd-spacing-5);
           align-items: center;
           margin: var(--ddd-spacing-8) 0 0;
-          padding: var(--ddd-spacing-4) var(--ddd-spacing-6);
+          padding: var(--ddd-spacing-3) var(--ddd-spacing-6) var(--ddd-spacing-3) var(--ddd-spacing-3);
           border: var(--ddd-border-size-sm) solid var(--psu-line);
           border-radius: var(--ddd-radius-lg);
         }
-        .traveler-note .ft-big {
-          display: inline-flex;
-          --future-traveler-size: 72px;
+        psu-era-hop:not(:defined) {
+          display: block;
+          width: 120px;
+          height: 116px;
         }
         .traveler-note p {
           margin: 0;
@@ -1662,14 +1650,6 @@ export class HaxPsu extends DDD {
   _netCards() {
     const ids = HAX_NETWORK.order.filter((id) => id !== "try");
     return html`<ul class="net">
-      <li class="here">
-        <a href="#top" @click="${this._navClick}">
-          <span class="tile"><img src="${img("images/psu-shield.png")}" alt="" width="117" height="126" /></span>
-          <strong>HAX at Penn State</strong>
-          <span class="host">hax.psu.edu · you are here</span>
-          <span class="purpose">Log in with your Penn State account and build. Hosted, supported and governed by Penn State.</span>
-        </a>
-      </li>
       ${ids.map((id) => {
         const p = HAX_NETWORK.properties[id];
         return html`<li style="--prop: var(--ddd-theme-default-${p.color})">
@@ -1782,7 +1762,7 @@ export class HaxPsu extends DDD {
             </p>
             ${this._netCards()}
             <div class="traveler-note">
-              <span class="ft-big" aria-hidden="true">${futureTraveler("now")}</span>
+              <psu-era-hop></psu-era-hop>
               <p>
                 <strong>Meet the Future Traveler,</strong> HAX's mascot. He
                 collects the best ideas of every era and brings them back so you

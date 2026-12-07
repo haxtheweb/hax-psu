@@ -17,7 +17,6 @@ The HAX network
 
 hax.psu.edu is where Penn State builds. The rest of the HAX network is open to everyone: why HAX, the brain behind it, tutorials, every block, and the art that started it all.
 
-- [**HAX at Penn State** hax.psu.edu · you are here Log in with your Penn State account and build. Hosted, supported and governed by Penn State.](https://hax.psu.edu/#top)
 - [**HAXTheWeb** haxtheweb.org Why HAX is for you, and every way to get it.](https://haxtheweb.org/)
 - [**PRAW** hax.cloud The brain of the HAX ecosystem: every person, pillar and project, and how they connect.](https://hax.cloud/)
 - [**Learn** learn.hax.cloud Tutorials that teach HAX one flow at a time.](https://learn.hax.cloud/)
