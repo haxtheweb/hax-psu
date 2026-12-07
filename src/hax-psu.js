@@ -1469,6 +1469,33 @@ export class HaxPsu extends DDD {
           display: inline-flex;
           --future-traveler-size: 28px;
         }
+        .traveler-note {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr) auto;
+          gap: var(--ddd-spacing-5);
+          align-items: center;
+          margin: var(--ddd-spacing-8) 0 0;
+          padding: var(--ddd-spacing-4) var(--ddd-spacing-6);
+          border: var(--ddd-border-size-sm) solid var(--psu-line);
+          border-radius: var(--ddd-radius-lg);
+        }
+        .traveler-note .ft-big {
+          display: inline-flex;
+          --future-traveler-size: 72px;
+        }
+        .traveler-note p {
+          margin: 0;
+          font-size: 17px;
+        }
+        @media (max-width: 600px) {
+          .traveler-note {
+            grid-template-columns: auto minmax(0, 1fr);
+            padding: var(--ddd-spacing-4);
+          }
+          .traveler-note .wide-link {
+            grid-column: 1 / -1;
+          }
+        }
 
         /* students: their story, then yours */
         .videos {
@@ -1754,6 +1781,18 @@ export class HaxPsu extends DDD {
               block, and the art that started it all.
             </p>
             ${this._netCards()}
+            <div class="traveler-note">
+              <span class="ft-big" aria-hidden="true">${futureTraveler("now")}</span>
+              <p>
+                <strong>Meet the Future Traveler,</strong> HAX's mascot. He
+                collects the best ideas of every era and brings them back so you
+                can build anything.
+              </p>
+              <a class="wide-link" href="https://haxtheweb.org/future-traveler">
+                Read his story
+                <simple-icon-lite icon="icons:arrow-forward"></simple-icon-lite>
+              </a>
+            </div>
           </div>
           <psu-peek side="right" preset="hockey" seed="peek-one"></psu-peek>
         </section>
