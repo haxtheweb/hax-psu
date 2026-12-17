@@ -4,13 +4,13 @@
     {
       "name": "hax-a11y-audit",
       "type": "skill-md",
-      "description": "\"READ-ONLY WCAG 2.0 AA audit of authored HAX pages (alt text, headings, landmarks, contrast, captions, keyboard, ARIA) with HAX remediation. Use for \\\"is this accessible\\\" or \\\"audit for WCAG\\\". Diagnoses only; hands off to hax-site-building.\"",
+      "description": "\"READ-ONLY WCAG 2.2 AA audit of authored HAX pages (alt text, headings, landmarks, contrast, captions, keyboard, ARIA, target size) with HAX remediation. Use for \\\"is this accessible\\\" or \\\"audit for WCAG\\\". Diagnoses only; hands off to hax-site-building.\"",
       "url": "hax-a11y-audit/SKILL.md",
-      "digest": "sha256:2db13d2e43da32df9193bf9046778518d0668150ab32d17f92ccc73f891e8600",
+      "digest": "sha256:985ce83b7ea9e08499c74239f418e0cf2cf24c1dfc672cd21e0c840302dc42b6",
       "files": [
         {
           "path": "evals/evals.json",
-          "digest": "sha256:dd256715aa861a7e9cd05696c4f17ec1291aa56741b41113cbce42f92c03f251"
+          "digest": "sha256:5fdc41704e6eee6d5b40f983982c1d5b8ac38a291f3fe90bce5e79eb5681c9bd"
         },
         {
           "path": "references/a11y-element-map.md",
@@ -23,7 +23,7 @@
       "type": "skill-md",
       "description": "Operate HAX sites from Claude Code using the ClaudeHAX plugin, HAX CLI, and HAX web components. Use when the user wants to add pages, create courses, update content, add assessments, add quizzes, add videos, use HAX web components, analyze existing HAX sites, or suggest improvements using the ClaudeHAX /hax slash command or HAX CLI directly.",
       "url": "hax-claudehax/SKILL.md",
-      "digest": "sha256:f3ca9eafac33d54985ce74a52826976937a74873ba93bab6d5f23df51898bebd"
+      "digest": "sha256:6025d02a9255f97d01162c79ab354ee0ebd785a001c0757f782d3d767e329d1a"
     },
     {
       "name": "hax-content-authoring",
@@ -68,7 +68,7 @@
       "type": "skill-md",
       "description": "Build and maintain HAXcms sites with proper structure, themes, and JSON Outline Schema. Use when creating a new HAXsite, editing site.json, managing page content, or modifying themes in the HAXcms ecosystem. Use when the user says \"create a site\", \"add pages\", \"edit site.json\", or references HAXcms site structure.",
       "url": "hax-site-building/SKILL.md",
-      "digest": "sha256:e3cb196cfbab453962c2c685cc43e2960ae99b9198e83184f59fcb73f4f56134"
+      "digest": "sha256:1209334ed391e6d68d7542277f5d2c51240c26ec5a60a25f1d9b7854f6a64d6f"
     },
     {
       "name": "hax-site-structure",
